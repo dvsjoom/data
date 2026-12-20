@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -52,35 +51,37 @@
         <div class="table-wrapper">
             <table>
                 <thead>
-                    <tr>
-                        <th>Показатель</th>
-                        <th>{{ financial.periods[0] if financial.periods|length > 0 else "—" }}</th>
-                        <th>{{ financial.periods[1] if financial.periods|length > 1 else "—" }}</th>
-                    </tr>
+                <tr>
+                    <th>Показатель</th>
+                    <th>{{ financial.periods[0] if financial.periods|length > 0 else "—" }}</th>
+                    <th>{{ financial.periods[1] if financial.periods|length > 1 else "—" }}</th>
+                </tr>
                 </thead>
 
                 <tbody>
-                    {% set rows = [
-                        ("Выручка", "revenue"),
-                        ("Чистая прибыль", "net_income"),
-                        ("Активы", "total_assets"),
-                        ("Собственный капитал", "equity"),
-                        ("Операционный денежный поток", "operating_cash_flow"),
-                        ("Капитальные затраты", "capital_expenditures"),
-                        ("Свободный денежный поток", "free_cash_flow")
-                    ] %}
+                {% set rows = [
+                ("Выручка", "revenue"),
+                ("Чистая прибыль", "net_income"),
+                ("Активы", "total_assets"),
+                ("Собственный капитал", "equity"),
+                ("Операционный денежный поток", "operating_cash_flow"),
+                ("Капитальные затраты", "capital_expenditures"),
+                ("Свободный денежный поток", "free_cash_flow")
+                ] %}
 
-                    {% for label, key in rows %}
-                    <tr>
-                        <td>{{ label }}</td>
-                        <td>
-                            {{ financial[key][0] if financial.get(key) and financial[key]|length > 0 and financial[key][0] is not none else "—" }}
-                        </td>
-                        <td>
-                            {{ financial[key][1] if financial.get(key) and financial[key]|length > 1 and financial[key][1] is not none else "—" }}
-                        </td>
-                    </tr>
-                    {% endfor %}
+                {% for label, key in rows %}
+                <tr>
+                    <td>{{ label }}</td>
+                    <td>
+                        {{ financial[key][0] if financial.get(key) and financial[key]|length > 0 and financial[key][0]
+                        is not none else "—" }}
+                    </td>
+                    <td>
+                        {{ financial[key][1] if financial.get(key) and financial[key]|length > 1 and financial[key][1]
+                        is not none else "—" }}
+                    </td>
+                </tr>
+                {% endfor %}
                 </tbody>
             </table>
         </div>
@@ -102,11 +103,11 @@
 
         <div class="conclusion">
             {% if result.conclusion %}
-                {% for item in result.conclusion %}
-                    <p>{{ item }}</p>
-                {% endfor %}
+            {% for item in result.conclusion %}
+            <p>{{ item }}</p>
+            {% endfor %}
             {% else %}
-                <p>Заключение отсутствует.</p>
+            <p>Заключение отсутствует.</p>
             {% endif %}
         </div>
 

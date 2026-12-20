@@ -1,6 +1,4 @@
-
 from database import engine, Base
-from models import User, Report
 
 
 def init_db():

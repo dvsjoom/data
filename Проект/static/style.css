@@ -152,6 +152,7 @@ footer {
     color: #777;
     font-size: 13px;
 }
+
 .auth-container {
     width: 100%;
     max-width: 400px;
@@ -195,6 +196,7 @@ footer {
     color: #dc2626;
     text-align: center;
 }
+
 .header-actions {
     display: flex;
     align-items: center;

@@ -1,15 +1,13 @@
-
+from argon2 import PasswordHasher
+from argon2.exceptions import VerifyMismatchError, VerificationError
 from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
-from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
-from argon2 import PasswordHasher
-from argon2.exceptions import VerifyMismatchError, VerificationError
+from sqlalchemy.orm import Session
 
 from database import get_db
 from models import User
-
 
 router = APIRouter()
 templates = Jinja2Templates(directory="templates")
@@ -28,10 +26,10 @@ async def register_page(request: Request):
 
 @router.post("/register")
 async def register(
-    request: Request,
-    email: str = Form(...),
-    password: str = Form(...),
-    db: Session = Depends(get_db)
+        request: Request,
+        email: str = Form(...),
+        password: str = Form(...),
+        db: Session = Depends(get_db)
 ):
     email = email.strip().lower()
 
@@ -101,10 +99,10 @@ async def login_page(request: Request):
 
 @router.post("/login")
 async def login(
-    request: Request,
-    email: str = Form(...),
-    password: str = Form(...),
-    db: Session = Depends(get_db)
+        request: Request,
+        email: str = Form(...),
+        password: str = Form(...),
+        db: Session = Depends(get_db)
 ):
     email = email.strip().lower()
 
@@ -154,8 +152,8 @@ async def logout(request: Request):
 
 
 def get_current_user(
-    request: Request,
-    db: Session = Depends(get_db)
+        request: Request,
+        db: Session = Depends(get_db)
 ):
     user_id = request.session.get("user_id")
 

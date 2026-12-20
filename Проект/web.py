@@ -1,4 +1,3 @@
-import json
 from pathlib import Path
 from uuid import uuid4
 
@@ -265,9 +264,6 @@ async def upload_report(
 
         data = analyze_report(text)
 
-        print("\n========== ДАННЫЕ ДО НОРМАЛИЗАЦИИ ==========")
-        print(json.dumps(data, ensure_ascii=False, indent=4))
-
         data = normalize_financial_data(data)
 
         company_type = data["company_type"]
@@ -356,8 +352,7 @@ async def upload_report(
     except Exception as error:
         db.rollback()
 
-        # Если анализ или сохранение не удались,
-        # удаляем временно сохранённый PDF.
+        # Если анализ или сохранение не удались, удаляем временно сохранённый PDF.
         if file_path is not None and file_path.exists():
             file_path.unlink()
 

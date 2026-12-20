@@ -1,12 +1,9 @@
-
-import os
-
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
+
 from env import *
 
-
-DATABASE_URL =  DATABASE_URL
+DATABASE_URL = DATABASE_URL
 
 if not DATABASE_URL:
     raise RuntimeError("Не задана переменная DATABASE_URL в файле .env")

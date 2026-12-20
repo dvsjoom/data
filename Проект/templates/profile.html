@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -47,42 +46,42 @@
 
         {% if reports %}
 
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Компания</th>
-                            <th>Тикер</th>
-                            <th>Год отчётности</th>
-                            <th>Дата анализа</th>
-                            <th></th>
-                        </tr>
-                    </thead>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th>Компания</th>
+                    <th>Тикер</th>
+                    <th>Год отчётности</th>
+                    <th>Дата анализа</th>
+                    <th></th>
+                </tr>
+                </thead>
 
-                    <tbody>
-                        {% for report in reports %}
-                        <tr>
-                            <td>{{ report.company_name }}</td>
-                            <td>{{ report.ticker }}</td>
-                            <td>{{ report.report_year or "—" }}</td>
-                            <td>
-                                {{ report.created_at.strftime("%d.%m.%Y %H:%M") }}
-                            </td>
-                            <td>
-                                <a href="/reports/{{ report.id }}">
-                                    Открыть
-                                </a>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+                <tbody>
+                {% for report in reports %}
+                <tr>
+                    <td>{{ report.company_name }}</td>
+                    <td>{{ report.ticker }}</td>
+                    <td>{{ report.report_year or "—" }}</td>
+                    <td>
+                        {{ report.created_at.strftime("%d.%m.%Y %H:%M") }}
+                    </td>
+                    <td>
+                        <a href="/reports/{{ report.id }}">
+                            Открыть
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
 
         {% else %}
 
-            <p>Вы пока не проводили финансовый анализ.</p>
-            <a href="/">Перейти к анализу</a>
+        <p>Вы пока не проводили финансовый анализ.</p>
+        <a href="/">Перейти к анализу</a>
 
         {% endif %}
     </section>
