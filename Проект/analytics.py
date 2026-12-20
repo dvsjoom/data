@@ -22,18 +22,20 @@ def calculate_metrics(revenue, net_income, fcf, market_cap):
     return results
 
 
+
 def calculate_bank_metrics(profit, equity, previous_equity, market_cap):
     average_equity = (equity + previous_equity) / 2
 
-    roe = profit / average_equity * 100
-    pe = market_cap / profit
-    pb = market_cap / equity
+    roe = profit / average_equity * 100 if average_equity > 0 else None
+    pe = market_cap / profit if profit > 0 else None
+    pb = market_cap / equity if equity > 0 else None
 
     return {
         "roe": roe,
         "pe": pe,
         "pb": pb
     }
+
 
 
 def generate_bank_conclusion(metrics):

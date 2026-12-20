@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinScope — финансовый анализ</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header class="header">
+    <div class="logo">FinScope</div>
+    <div class="header-label">Финансовая аналитика</div>
+</header>
+
+<main class="container">
+
+    <section class="intro">
+        <h1>Анализ финансовой отчётности</h1>
+        <p>
+            Исследуйте финансовое состояние публичных компаний
+            на основе официальной отчётности и рыночных данных.
+        </p>
+    </section>
+
+    <section class="analysis-card">
+
+        <form id="analysis-form">
+
+            <label for="company">Название компании</label>
+            <input
+                type="text"
+                id="company"
+                name="company"
+                placeholder="Например, Сбербанк"
+                required
+            >
+
+            <label for="report">Финансовая отчётность</label>
+
+            <div class="upload-area">
+                <input
+                    type="file"
+                    id="report"
+                    name="report"
+                    accept=".pdf"
+                    required
+                >
+                <p>Выберите PDF-файл с отчётностью</p>
+            </div>
+
+            <button type="submit" id="submit-button">
+                Проанализировать
+            </button>
+
+        </form>
+
+    </section>
+
+    <section id="results" class="results" hidden>
+
+        <h2>Результаты анализа</h2>
+
+        <p id="company-name"></p>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Показатель</th>
+                        <th id="year-1"></th>
+                        <th id="year-2"></th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td>Активы</td>
+                        <td id="assets-1"></td>
+                        <td id="assets-2"></td>
+                    </tr>
+
+                    <tr>
+                        <td>Собственный капитал</td>
+                        <td id="equity-1"></td>
+                        <td id="equity-2"></td>
+                    </tr>
+
+                    <tr>
+                        <td>Чистая прибыль</td>
+                        <td id="profit-1"></td>
+                        <td id="profit-2"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="units">Все значения указаны в млрд рублей.</p>
+
+    </section>
+
+    <footer>
+        Инструмент анализа финансовой отчётности
+    </footer>
+
+</main>
+
+<script>
+    const form = document.getElementById("analysis-form");
+    const button = document.getElementById("submit-button");
+
+    form.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        button.disabled = true;
+        button.textContent = "Анализируем...";
+
+        const formData = new FormData(form);
+
+        try {
+            const response = await fetch("/upload", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || data.error) {
+                throw new Error(data.error || "Ошибка анализа");
+            }
+
+            const financial = data.financial_data;
+
+            document.getElementById("company-name").textContent =
+                data.company + " — " + data.filename;
+
+            document.getElementById("year-1").textContent =
+                financial.periods[0];
+
+            document.getElementById("year-2").textContent =
+                financial.periods[1];
+
+            document.getElementById("assets-1").textContent =
+                financial.total_assets[0] ?? "Нет данных";
+
+            document.getElementById("assets-2").textContent =
+                financial.total_assets[1] ?? "Нет данных";
+
+            document.getElementById("equity-1").textContent =
+                financial.equity[0] ?? "Нет данных";
+
+            document.getElementById("equity-2").textContent =
+                financial.equity[1] ?? "Нет данных";
+
+            document.getElementById("profit-1").textContent =
+                financial.net_income[0] ?? "Нет данных";
+
+            document.getElementById("profit-2").textContent =
+                financial.net_income[1] ?? "Нет данных";
+
+            document.getElementById("results").hidden = false;
+
+            document.getElementById("results").scrollIntoView({
+                behavior: "smooth"
+            });
+
+        } catch (error) {
+            alert("Ошибка: " + error.message);
+        } finally {
+            button.disabled = false;
+            button.textContent = "Проанализировать";
+        }
+    });
+</script>
+
+</body>
+</html>

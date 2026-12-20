@@ -270,10 +270,14 @@ def main():
 
 if __name__ == "__main__":
     main()
-    from reports import download_report
 
-    download_report(
-        "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1912839",
-        "SBER",
-        2025
-    )
+from reports import download_report
+
+download_report(
+    "https://www.e-disclosure.ru/portal/FileLoad.ashx?Fileid=1912839",
+    "SBER",
+    2025
+)
+#TODO: Общий алгоритм для всех компаний
+#TODO: Скачивание отчетностей
+#TODO: Получение количества акций в обороте
