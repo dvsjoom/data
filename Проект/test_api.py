@@ -1,22 +1,19 @@
-
 import json
 
 from openai import OpenAI
+
 from API import GROQ_API_KEY
 from parser import extract_text
-
 
 client = OpenAI(
     api_key=GROQ_API_KEY,
     base_url="https://api.groq.com/openai/v1"
 )
 
-
 # Читаем AI Ready отчет
 text = extract_text("itogi_2025_aiready.pdf")
 
 print("Размер отчета:", len(text))
-
 
 # Выделяем раздел с финансовыми показателями
 start_keyword = "Финансовая результативность"
@@ -35,7 +32,6 @@ if end == -1:
 financial_text = text[start:end]
 
 print("Размер финансового раздела:", len(financial_text))
-
 
 # Отправляем данные в ИИ
 response = client.chat.completions.create(
@@ -82,7 +78,6 @@ response = client.chat.completions.create(
     ],
     response_format={"type": "json_object"}
 )
-
 
 result = response.choices[0].message.content
 

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -30,27 +29,40 @@
 
             <label for="company">Название компании</label>
             <input
-                type="text"
-                id="company"
-                name="company"
-                placeholder="Например, Сбербанк"
-                required
+                    type="text"
+                    id="company"
+                    name="company"
+                    placeholder="Например, Газпром"
+                    required
             >
+
+            <button type="button" id="search-button">
+                Найти компанию
+            </button>
+
+            <div id="company-selection" hidden>
+                <label for="ticker">Выберите компанию</label>
+                <select id="ticker" name="ticker" required>
+                    <option value="">Сначала найдите компанию</option>
+                </select>
+            </div>
+
+            <p id="search-message"></p>
 
             <label for="report">Финансовая отчётность</label>
 
             <div class="upload-area">
                 <input
-                    type="file"
-                    id="report"
-                    name="report"
-                    accept=".pdf"
-                    required
+                        type="file"
+                        id="report"
+                        name="report"
+                        accept=".pdf"
+                        required
                 >
                 <p>Выберите PDF-файл с отчётностью</p>
             </div>
 
-            <button type="submit" id="submit-button">
+            <button type="submit" id="submit-button" disabled>
                 Проанализировать
             </button>
 
@@ -64,39 +76,34 @@
 
         <p id="company-name"></p>
 
+        <h3>Рыночные показатели</h3>
+
+        <div class="metrics-grid" id="market-info"></div>
+
+        <h3>Финансовые показатели</h3>
+
         <div class="table-wrapper">
             <table>
                 <thead>
-                    <tr>
-                        <th>Показатель</th>
-                        <th id="year-1"></th>
-                        <th id="year-2"></th>
-                    </tr>
+                <tr>
+                    <th>Показатель</th>
+                    <th id="year-1"></th>
+                    <th id="year-2"></th>
+                </tr>
                 </thead>
-
-                <tbody>
-                    <tr>
-                        <td>Активы</td>
-                        <td id="assets-1"></td>
-                        <td id="assets-2"></td>
-                    </tr>
-
-                    <tr>
-                        <td>Собственный капитал</td>
-                        <td id="equity-1"></td>
-                        <td id="equity-2"></td>
-                    </tr>
-
-                    <tr>
-                        <td>Чистая прибыль</td>
-                        <td id="profit-1"></td>
-                        <td id="profit-2"></td>
-                    </tr>
-                </tbody>
+                <tbody id="financial-table"></tbody>
             </table>
         </div>
 
-        <p class="units">Все значения указаны в млрд рублей.</p>
+        <p class="units">Все финансовые значения указаны в млрд рублей.</p>
+
+        <h3>Финансовые коэффициенты</h3>
+
+        <div class="metrics-grid" id="metrics-container"></div>
+
+        <h3>Аналитическое заключение</h3>
+
+        <div id="conclusion" class="conclusion"></div>
 
     </section>
 
@@ -110,11 +117,278 @@
     const form = document.getElementById("analysis-form");
     const button = document.getElementById("submit-button");
 
-    form.addEventListener("submit", async function(event) {
+    const searchButton = document.getElementById("search-button");
+    const companyInput = document.getElementById("company");
+    const tickerSelect = document.getElementById("ticker");
+    const companySelection = document.getElementById("company-selection");
+    const searchMessage = document.getElementById("search-message");
+
+    // Поиск компании на MOEX
+    searchButton.addEventListener("click", async function () {
+        const company = companyInput.value.trim();
+
+        if (!company) {
+            alert("Введите название компании");
+            return;
+        }
+
+        searchButton.disabled = true;
+        searchButton.textContent = "Ищем...";
+
+        companySelection.hidden = true;
+        tickerSelect.innerHTML = "";
+        searchMessage.textContent = "";
+        button.disabled = true;
+
+        try {
+            const formData = new FormData();
+            formData.append("company", company);
+
+            const response = await fetch("/search-company", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || data.error) {
+                throw new Error(data.error || "Ошибка поиска");
+            }
+
+            if (!data.companies || data.companies.length === 0) {
+                throw new Error("Компании не найдены");
+            }
+
+            // Добавляем обязательный пункт выбора
+            const placeholder = document.createElement("option");
+            placeholder.value = "";
+            placeholder.textContent = "Выберите компанию";
+            placeholder.selected = true;
+            placeholder.disabled = true;
+
+            tickerSelect.appendChild(placeholder);
+
+            // Заполняем список найденных компаний
+            data.companies.forEach(security => {
+                const option = document.createElement("option");
+
+                option.value = security.ticker;
+                option.textContent =
+                    `${security.name} (${security.ticker})`;
+
+                tickerSelect.appendChild(option);
+            });
+
+            companySelection.hidden = false;
+
+            searchMessage.textContent =
+                `Найдено вариантов: ${data.companies.length}. Выберите нужный.`;
+
+            button.disabled = true;
+
+        } catch (error) {
+            searchMessage.textContent = error.message;
+        } finally {
+            searchButton.disabled = false;
+            searchButton.textContent = "Найти компанию";
+        }
+    });
+
+    // При изменении названия сбрасываем предыдущий выбор
+    companyInput.addEventListener("input", function () {
+        companySelection.hidden = true;
+        tickerSelect.innerHTML = "";
+        searchMessage.textContent = "";
+        button.disabled = true;
+    });
+
+    // Активация анализа после выбора компании
+    tickerSelect.addEventListener("change", function () {
+        button.disabled = !tickerSelect.value;
+    });
+
+    // Форматирование денежных значений
+    function formatMoney(value) {
+        if (value === null || value === undefined) {
+            return "Нет данных";
+        }
+
+        return Number(value).toLocaleString("ru-RU", {
+            maximumFractionDigits: 2
+        });
+    }
+
+    // Форматирование коэффициентов
+    function formatMetric(value, type = "ratio") {
+        if (
+            value === null ||
+            value === undefined ||
+            !Number.isFinite(Number(value))
+        ) {
+            return "Не удалось рассчитать";
+        }
+
+        const number = Number(value);
+
+        if (type === "percent") {
+            return number.toFixed(2).replace(".", ",") + "%";
+        }
+
+        return number.toFixed(2).replace(".", ",");
+    }
+
+    // Создание карточки показателя
+    function createMetricCard(container, title, value) {
+        const card = document.createElement("div");
+        card.className = "metric-card";
+
+        const heading = document.createElement("h4");
+        heading.textContent = title;
+
+        const result = document.createElement("p");
+        result.textContent = value;
+
+        card.appendChild(heading);
+        card.appendChild(result);
+
+        container.appendChild(card);
+    }
+
+    // Отображение финансовых показателей
+    function showFinancialData(financial) {
+        const table = document.getElementById("financial-table");
+        table.innerHTML = "";
+
+        const rows = [
+            ["Выручка", "revenue"],
+            ["Чистая прибыль", "net_income"],
+            ["Активы", "total_assets"],
+            ["Собственный капитал", "equity"],
+            ["Операционный денежный поток", "operating_cash_flow"],
+            ["Капитальные затраты", "capital_expenditures"],
+            ["Свободный денежный поток", "free_cash_flow"]
+        ];
+
+        document.getElementById("year-1").textContent =
+            financial.periods?.[0] ?? "Период 1";
+
+        document.getElementById("year-2").textContent =
+            financial.periods?.[1] ?? "Период 2";
+
+        rows.forEach(([title, key]) => {
+            const values = financial[key] ?? [];
+
+            const row = document.createElement("tr");
+
+            const nameCell = document.createElement("td");
+            nameCell.textContent = title;
+
+            const firstCell = document.createElement("td");
+            firstCell.textContent = formatMoney(values[0]);
+
+            const secondCell = document.createElement("td");
+            secondCell.textContent = formatMoney(values[1]);
+
+            row.appendChild(nameCell);
+            row.appendChild(firstCell);
+            row.appendChild(secondCell);
+
+            table.appendChild(row);
+        });
+    }
+
+    // Отображение коэффициентов
+    function showMetrics(data) {
+        const container = document.getElementById("metrics-container");
+        container.innerHTML = "";
+
+        const metrics = data.metrics;
+        const isBank = data.financial_data.company_type === "bank";
+
+        if (isBank) {
+            createMetricCard(
+                container,
+                "ROE — рентабельность капитала",
+                formatMetric(metrics.roe, "percent")
+            );
+
+            createMetricCard(
+                container,
+                "P/E — цена / прибыль",
+                formatMetric(metrics.pe)
+            );
+
+            createMetricCard(
+                container,
+                "P/B — цена / капитал",
+                formatMetric(metrics.pb)
+            );
+
+        } else {
+            createMetricCard(
+                container,
+                "Рентабельность продаж",
+                formatMetric(metrics.profit_margin, "percent")
+            );
+
+            createMetricCard(
+                container,
+                "P/E — цена / прибыль",
+                formatMetric(metrics.pe)
+            );
+
+            createMetricCard(
+                container,
+                "P/FCF — цена / свободный денежный поток",
+                formatMetric(metrics.p_fcf)
+            );
+        }
+    }
+
+    // Отображение рыночной информации
+    function showMarketInfo(data) {
+        const container = document.getElementById("market-info");
+        container.innerHTML = "";
+
+        createMetricCard(
+            container,
+            "Рыночная капитализация",
+            formatMoney(data.market_cap) + " млрд ₽"
+        );
+    }
+
+    // Отображение заключения
+    function showConclusion(conclusion) {
+        const container = document.getElementById("conclusion");
+        container.innerHTML = "";
+
+        if (!Array.isArray(conclusion) || conclusion.length === 0) {
+            const paragraph = document.createElement("p");
+            paragraph.textContent = "Аналитическое заключение отсутствует.";
+            container.appendChild(paragraph);
+            return;
+        }
+
+        conclusion.forEach(item => {
+            const paragraph = document.createElement("p");
+            paragraph.textContent = item;
+            container.appendChild(paragraph);
+        });
+    }
+
+    // Отправка формы на анализ
+    form.addEventListener("submit", async function (event) {
         event.preventDefault();
+
+        if (!tickerSelect.value) {
+            alert("Сначала выберите компанию");
+            return;
+        }
 
         button.disabled = true;
         button.textContent = "Анализируем...";
+
+        document.getElementById("results").hidden = true;
 
         const formData = new FormData(form);
 
@@ -130,34 +404,13 @@
                 throw new Error(data.error || "Ошибка анализа");
             }
 
-            const financial = data.financial_data;
-
             document.getElementById("company-name").textContent =
-                data.company + " — " + data.filename;
+                data.company + " (" + data.ticker + ") — " + data.filename;
 
-            document.getElementById("year-1").textContent =
-                financial.periods[0];
-
-            document.getElementById("year-2").textContent =
-                financial.periods[1];
-
-            document.getElementById("assets-1").textContent =
-                financial.total_assets[0] ?? "Нет данных";
-
-            document.getElementById("assets-2").textContent =
-                financial.total_assets[1] ?? "Нет данных";
-
-            document.getElementById("equity-1").textContent =
-                financial.equity[0] ?? "Нет данных";
-
-            document.getElementById("equity-2").textContent =
-                financial.equity[1] ?? "Нет данных";
-
-            document.getElementById("profit-1").textContent =
-                financial.net_income[0] ?? "Нет данных";
-
-            document.getElementById("profit-2").textContent =
-                financial.net_income[1] ?? "Нет данных";
+            showFinancialData(data.financial_data);
+            showMarketInfo(data);
+            showMetrics(data);
+            showConclusion(data.conclusion);
 
             document.getElementById("results").hidden = false;
 
@@ -168,7 +421,7 @@
         } catch (error) {
             alert("Ошибка: " + error.message);
         } finally {
-            button.disabled = false;
+            button.disabled = !tickerSelect.value;
             button.textContent = "Проанализировать";
         }
     });

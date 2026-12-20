@@ -1,5 +1,6 @@
 import requests
 
+
 def search_company(name):
     url = "https://iss.moex.com/iss/securities.json"
 
@@ -39,5 +40,3 @@ def search_company(name):
             })
 
     return result
-
-

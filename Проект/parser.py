@@ -107,6 +107,3 @@ def extract_row_values(text, keyword):
                     break
 
     return None
-
-
-
