@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Результат анализа — FinScope</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header class="header">
+    <div class="logo">FinScope</div>
+    <div class="header-label">Результат анализа</div>
+
+    <nav class="header-actions">
+        <a href="/">Главная</a>
+        <a href="/profile">Личный кабинет</a>
+        <form action="/logout" method="post">
+            <button type="submit">Выйти</button>
+        </form>
+    </nav>
+</header>
+
+<main class="container">
+
+    {% set result = report.analysis_result %}
+    {% set financial = result.financial_data %}
+    {% set metrics = result.metrics %}
+
+    <section class="intro">
+        <h1>{{ result.company }} ({{ result.ticker }})</h1>
+        <p>Файл: {{ report.filename }}</p>
+        <p>
+            Дата анализа:
+            {{ report.created_at.strftime("%d.%m.%Y %H:%M") }}
+        </p>
+    </section>
+
+    <section class="analysis-card">
+        <h2>Рыночные показатели</h2>
+
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <h4>Рыночная капитализация</h4>
+                <p>{{ result.market_cap }} млрд ₽</p>
+            </div>
+        </div>
+
+        <h2>Финансовые показатели</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Показатель</th>
+                        <th>{{ financial.periods[0] if financial.periods|length > 0 else "—" }}</th>
+                        <th>{{ financial.periods[1] if financial.periods|length > 1 else "—" }}</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% set rows = [
+                        ("Выручка", "revenue"),
+                        ("Чистая прибыль", "net_income"),
+                        ("Активы", "total_assets"),
+                        ("Собственный капитал", "equity"),
+                        ("Операционный денежный поток", "operating_cash_flow"),
+                        ("Капитальные затраты", "capital_expenditures"),
+                        ("Свободный денежный поток", "free_cash_flow")
+                    ] %}
+
+                    {% for label, key in rows %}
+                    <tr>
+                        <td>{{ label }}</td>
+                        <td>
+                            {{ financial[key][0] if financial.get(key) and financial[key]|length > 0 and financial[key][0] is not none else "—" }}
+                        </td>
+                        <td>
+                            {{ financial[key][1] if financial.get(key) and financial[key]|length > 1 and financial[key][1] is not none else "—" }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p class="units">Все финансовые значения указаны в млрд рублей.</p>
+
+        <h2>Финансовые коэффициенты</h2>
+
+        <div class="metrics-grid">
+            {% for key, value in metrics.items() %}
+            <div class="metric-card">
+                <h4>{{ key }}</h4>
+                <p>{{ value if value is not none else "Нет данных" }}</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <h2>Аналитическое заключение</h2>
+
+        <div class="conclusion">
+            {% if result.conclusion %}
+                {% for item in result.conclusion %}
+                    <p>{{ item }}</p>
+                {% endfor %}
+            {% else %}
+                <p>Заключение отсутствует.</p>
+            {% endif %}
+        </div>
+
+    </section>
+
+    <a href="/profile">← Вернуться в личный кабинет</a>
+
+</main>
+
+</body>
+</html>

@@ -2,7 +2,7 @@ import json
 
 from openai import OpenAI
 
-from API import GROQ_API_KEY
+from env import GROQ_API_KEY
 from parser import extract_text
 
 client = OpenAI(

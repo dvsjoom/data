@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет — FinScope</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header class="header">
+    <div class="logo">FinScope</div>
+    <div class="header-label">Личный кабинет</div>
+
+    <nav class="header-actions">
+        <a href="/">Главная</a>
+        <form action="/logout" method="post">
+            <button type="submit">Выйти</button>
+        </form>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="intro">
+        <h1>Личный кабинет</h1>
+        <p>Информация об аккаунте и сохранённых анализах.</p>
+    </section>
+
+    <section class="analysis-card">
+        <h2>Информация об аккаунте</h2>
+
+        <p>
+            <strong>Электронная почта:</strong>
+            {{ user.email }}
+        </p>
+
+        <p>
+            <strong>Дата регистрации:</strong>
+            {{ user.created_at.strftime("%d.%m.%Y") }}
+        </p>
+    </section>
+
+    <section class="analysis-card">
+        <h2>История анализов</h2>
+
+        {% if reports %}
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Компания</th>
+                            <th>Тикер</th>
+                            <th>Год отчётности</th>
+                            <th>Дата анализа</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for report in reports %}
+                        <tr>
+                            <td>{{ report.company_name }}</td>
+                            <td>{{ report.ticker }}</td>
+                            <td>{{ report.report_year or "—" }}</td>
+                            <td>
+                                {{ report.created_at.strftime("%d.%m.%Y %H:%M") }}
+                            </td>
+                            <td>
+                                <a href="/reports/{{ report.id }}">
+                                    Открыть
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+
+            <p>Вы пока не проводили финансовый анализ.</p>
+            <a href="/">Перейти к анализу</a>
+
+        {% endif %}
+    </section>
+
+</main>
+
+</body>
+</html>

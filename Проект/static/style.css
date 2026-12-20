@@ -152,3 +152,68 @@ footer {
     color: #777;
     font-size: 13px;
 }
+.auth-container {
+    width: 100%;
+    max-width: 400px;
+    margin: 100px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+
+.auth-container h1,
+.auth-container h2 {
+    text-align: center;
+}
+
+.auth-container form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.auth-container input {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+.auth-container button {
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.auth-container p {
+    text-align: center;
+}
+
+.error {
+    color: #dc2626;
+    text-align: center;
+}
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.header-actions a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.header-actions a:hover {
+    text-decoration: underline;
+}
+
+.header-actions form {
+    margin: 0;
+}
+
+.header-actions button {
+    cursor: pointer;
+}

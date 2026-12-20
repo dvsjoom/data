@@ -2,13 +2,12 @@ import json
 
 from openai import OpenAI
 
-from API import GROQ_API_KEY
+from env import GROQ_API_KEY
 
 client = OpenAI(
     api_key=GROQ_API_KEY,
     base_url="https://api.groq.com/openai/v1"
 )
-
 
 
 def find_relevant_text(text):
@@ -17,15 +16,19 @@ def find_relevant_text(text):
             "выручка",
             "доходы от реализации",
             "доходы от продажи",
-            "процентные доходы",
-            "комиссионные доходы"
+            "операционный доход до резервов",
+            "операционный доход",
+            "чистый процентный доход",
+            "чистый комиссионный доход"
         ],
         "net_income": [
             "чистая прибыль",
             "чистый убыток",
             "прибыль за год",
             "убыток за год",
-            "прибыль за отчетный период"
+            "прибыль за отчетный период",
+            "прибыль за отчетный период",
+            "операционный доход до резервов",
         ],
         "assets": [
             "итого активов",
@@ -127,7 +130,6 @@ def find_relevant_text(text):
         )
 
     return "".join(result)[:limit]
-
 
 
 def analyze_report(text):
