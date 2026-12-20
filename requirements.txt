@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+python-multipart
+jinja2
+SQLAlchemy
+psycopg2-binary
+argon2-cffi
+itsdangerous
+openai
+requests
+PyMuPDF
+numpy
+matplotlib
+pandas
+pandas-stubs
