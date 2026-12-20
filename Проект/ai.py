@@ -138,11 +138,6 @@ def analyze_report(text):
     if not financial_text:
         raise ValueError("Не удалось найти финансовые показатели в отчете")
 
-    print("Размер исходного текста:", len(text))
-    print("Размер выбранных фрагментов:", len(financial_text))
-    print("\n========== ТЕКСТ ДЛЯ ИИ ==========\n")
-    print(financial_text)
-    print("\n========== КОНЕЦ ТЕКСТА ==========\n")
     response = client.chat.completions.create(
         model="openai/gpt-oss-120b",
         messages=[
