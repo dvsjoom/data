@@ -1,6 +1,9 @@
 env.py
 test.py
 files.py
-.pdf
-/reports
-.zip
+*.pdf
+*.zip
+__pycache__/
+.venv/
+venv/
+/reports/
