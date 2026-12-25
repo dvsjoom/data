@@ -1,0 +1,9 @@
+env.py
+test.py
+files.py
+*.pdf
+*.zip
+__pycache__/
+.venv/
+venv/
+/reports/
